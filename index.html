@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>엠레드클리닉 SOP</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f3ef;color:#1a1a1a;font-size:14px}
+.top-nav{display:flex;gap:4px;padding:12px 16px;background:#fff;border-bottom:1px solid #e8e4de;position:sticky;top:0;z-index:100;overflow-x:auto}
+.nav-btn{flex-shrink:0;padding:8px 14px;text-align:center;cursor:pointer;font-size:12px;font-weight:500;color:#666;background:transparent;border:1px solid #e0dbd3;border-radius:8px;transition:all .15s;white-space:nowrap}
+.nav-btn:hover{background:#f5f3ef;color:#333}
+.nav-btn.active{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC}
+.section{display:none;padding:16px}
+.section.visible{display:block}
+.journey-bar{display:flex;gap:0;margin-bottom:16px;border:1px solid #e0dbd3;border-radius:10px;overflow:hidden;overflow-x:auto}
+.j-step{flex-shrink:0;padding:8px 10px;text-align:center;cursor:pointer;border-right:1px solid #e0dbd3;transition:background .15s;min-width:72px}
+.j-step:last-child{border-right:none}
+.j-step:hover{background:#f5f3ef}
+.j-step.active{background:#EEEDFE}
+.j-step .jnum{font-size:10px;color:#999}
+.j-step.active .jnum{color:#534AB7}
+.j-step .jname{font-size:11px;font-weight:500;color:#333}
+.j-step.active .jname{color:#3C3489}
+.card{background:#fff;border:1px solid #e0dbd3;border-radius:12px;margin-bottom:12px;overflow:hidden}
+.card-head{padding:14px 16px;border-bottom:1px solid #f0ebe4;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card-head h3{font-size:15px;font-weight:500;color:#1a1a1a}
+.card-head p{font-size:12px;color:#888;margin-top:2px;line-height:1.4}
+.badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;white-space:nowrap;flex-shrink:0}
+.badge-purple{background:#EEEDFE;color:#3C3489}
+.badge-teal{background:#E1F5EE;color:#085041}
+.badge-coral{background:#FAECE7;color:#712B13}
+.badge-amber{background:#FAEEDA;color:#633806}
+.badge-gray{background:#f0ebe4;color:#555}
+.tabs{display:flex;border-bottom:1px solid #f0ebe4;padding:0 16px}
+.tab{font-size:12px;padding:8px 10px;cursor:pointer;color:#888;border-bottom:2px solid transparent}
+.tab:hover{color:#333}
+.tab.active{color:#534AB7;border-bottom-color:#534AB7;font-weight:500}
+.tab-body{padding:14px 16px}
+.sop-row{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid #f5f3ef}
+.sop-row:last-child{border-bottom:none}
+.timing-pill{font-size:11px;font-weight:500;color:#3C3489;background:#EEEDFE;padding:4px 8px;border-radius:6px;text-align:center;line-height:1.4}
+.col-lbl{font-size:10px;color:#999;font-weight:500;margin-bottom:5px;letter-spacing:.04em}
+.sop-row p{font-size:12px;color:#333;line-height:1.6;margin-bottom:3px}
+.script-card{background:#EEEDFE;border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.script-tag{font-size:10px;color:#534AB7;font-weight:500;margin-bottom:4px}
+.script-card p{font-size:12px;color:#26215C;line-height:1.6}
+.cl-wrap{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:480px){.cl-wrap{grid-template-columns:1fr}.sop-row{grid-template-columns:1fr}}
+.cl-item{display:flex;align-items:flex-start;gap:7px;padding:8px 10px;background:#f5f3ef;border-radius:8px;cursor:pointer}
+.cl-box{width:15px;height:15px;border:1.5px solid #ccc;border-radius:3px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center}
+.cl-box.done{background:#534AB7;border-color:#534AB7}
+.cl-mark{width:7px;height:4px;border-left:1.5px solid white;border-bottom:1.5px solid white;transform:rotate(-45deg) translateY(-1px);display:none}
+.cl-box.done .cl-mark{display:block}
+.cl-item p{font-size:12px;color:#333;line-height:1.5}
+.prog-wrap{margin-bottom:12px}
+.prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:5px}
+.prog-track{height:3px;background:#f0ebe4;border-radius:2px}
+.prog-fill{height:100%;background:#534AB7;border-radius:2px;transition:width .3s}
+.info-block{margin-bottom:12px}
+.info-block h4{font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #f0ebe4}
+.info-row{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #f5f3ef}
+.info-row:last-child{border-bottom:none}
+.info-key{font-size:12px;color:#888;min-width:110px;flex-shrink:0}
+.info-val{font-size:12px;color:#333;line-height:1.5}
+.tip-box{background:#E1F5EE;border-radius:8px;padding:10px 14px;margin-bottom:8px}
+.tip-tag{font-size:10px;color:#085041;font-weight:500;margin-bottom:3px}
+.tip-box p{font-size:12px;color:#085041;line-height:1.6}
+.warn-box{background:#FAECE7;border-radius:8px;padding:10px 14px;margin-bottom:8px}
+.warn-tag{font-size:10px;color:#712B13;font-weight:500;margin-bottom:3px}
+.warn-box p{font-size:12px;color:#712B13;line-height:1.6}
+.amber-box{background:#FAEEDA;border-radius:8px;padding:10px 14px;margin-bottom:8px}
+.amber-tag{font-size:10px;color:#633806;font-weight:500;margin-bottom:3px}
+.amber-box p{font-size:12px;color:#633806;line-height:1.6}
+.search-row{display:flex;gap:8px;margin-bottom:12px}
+.search-row input{flex:1;padding:8px 12px;font-size:13px;border:1px solid #e0dbd3;border-radius:8px;background:#fff;color:#333;outline:none}
+.search-row input:focus{border-color:#534AB7}
+.result-item{padding:10px 12px;border:1px solid #e0dbd3;border-radius:8px;margin-bottom:6px;cursor:pointer;background:#fff}
+.result-item:hover{background:#f5f3ef}
+.r-tag{font-size:10px;color:#534AB7;font-weight:500;margin-bottom:3px}
+.r-text{font-size:13px;color:#333;line-height:1.5}
+.r-src{font-size:11px;color:#999;margin-top:2px}
+mark{background:#CECBF6;color:#26215C;border-radius:2px;padding:0 1px}
+.cost-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f5f3ef;font-size:13px}
+.cost-row:last-child{border-bottom:none}
+.c-free{font-weight:500;color:#085041}
+.c-val{font-weight:500;color:#1a1a1a}
+</style>
+</head>
+<body>
+
+<div class="top-nav">
+  <button class="nav-btn active" onclick="showSection('journey')">고객 여정 SOP</button>
+  <button class="nav-btn" onclick="showSection('desk')">데스크 프로토콜</button>
+  <button class="nav-btn" onclick="showSection('ref')">시술 참고표</button>
+  <button class="nav-btn" onclick="showSection('search')">통합 검색</button>
+</div>
+
+<div id="sec-journey" class="section visible">
+  <div class="journey-bar" id="journey-bar"></div>
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div id="hdr-badge" class="badge badge-purple" style="display:inline-block;margin-bottom:4px"></div>
+        <h3 id="hdr-title"></h3>
+        <p id="hdr-desc"></p>
+      </div>
+      <div class="badge badge-teal" id="hdr-part"></div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('sop')">단계 SOP</div>
+      <div class="tab" onclick="switchTab('script')">스크립트</div>
+      <div class="tab" onclick="switchTab('checklist')">체크리스트</div>
+    </div>
+    <div class="tab-body" id="tab-body"></div>
+  </div>
+</div>
+
+<div id="sec-desk" class="section">
+  <div class="card">
+    <div class="card-head"><div><h3>해피콜 발송</h3><p>시술 다음날 발송 기준 및 베가스 경로</p></div><div class="badge badge-teal">매일</div></div>
+    <div class="tab-body">
+      <div class="tip-box"><div class="tip-tag">베가스 경로</div><p>환자 → 상세검색 → 진료내역검색 → 예약/진료일 어제 날짜 → 진료분야: 엠레드클리닉 4F/2F/GF/리프팅센터 체크 → 검색 → 전체 선택 → 미대상자 해제 → 선택환자 문자발송 → 해피콜 발송</p></div>
+      <div class="warn-box"><div class="warn-tag">제외 대상</div><p>상담만 / 관리만 / 원장님 시술 없는 경과체크</p></div>
+      <div class="warn-box"><div class="warn-tag">그린·인플루언서 고객</div><p>그린고객용 해피콜 별도 템플릿 사용</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h3>금일리포트 작성 규칙</h3><p>9가지 핵심 주의사항</p></div><div class="badge badge-coral">필수</div></div>
+    <div class="tab-body">
+      <div class="info-block">
+        <div class="info-row"><div class="info-key">수면</div><div class="info-val">금일리포트에 표기 X</div></div>
+        <div class="info-row"><div class="info-key">리쥬란베이스</div><div class="info-val">→ "리쥬란"으로 표기 (베이스 언급 X)</div></div>
+        <div class="info-row"><div class="info-key">히알라제</div><div class="info-val">표기 X (단, 스컬트라 무관한 추가 결제 시 표기)</div></div>
+        <div class="info-row"><div class="info-key">스킨부스터 cc</div><div class="info-val">cc 언급 X. 리쥬란2cc 2/3 → "리쥬란 2회차"</div></div>
+        <div class="info-row"><div class="info-key">필러·엘란쎄 cc</div><div class="info-val">결제 용량(cc) 언급 O. 예) 관자 엘란쎄 2cc</div></div>
+        <div class="info-row"><div class="info-key">제모·경과체크</div><div class="info-val">단순 제모·경과체크·커스텀스킨케어·프리미엄필링 → 전송 X</div></div>
+        <div class="info-row"><div class="info-key">온다·올타이트</div><div class="info-val">온다 → KJ 언급 X / 올타이트 → 샷수 언급 O</div></div>
+        <div class="info-row"><div class="info-key">엘란쎄 윤곽고정술</div><div class="info-val">대제목: 윤곽고정술 1회, 명령어: 엘란쎄</div></div>
+        <div class="info-row"><div class="info-key">서비스 시술/관리</div><div class="info-val">항상 표기 (붓기관리 등 서비스 관리도 전송)</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h3>노쇼·독촉전화 프로세스</h3><p>예약 시간 초과 시 대응 절차</p></div><div class="badge badge-amber">대응</div></div>
+    <div class="tab-body">
+      <div class="info-block">
+        <h4>노쇼 기준</h4>
+        <div class="info-row"><div class="info-key">평일</div><div class="info-val">예약 후 30분 경과</div></div>
+        <div class="info-row"><div class="info-key">주말</div><div class="info-val">예약 후 20분 경과</div></div>
+        <div class="info-row"><div class="info-key">독촉 전화 시점</div><div class="info-val">예약 시간 5분 초과 시 전화</div></div>
+      </div>
+      <div class="script-card"><div class="script-tag">독촉전화 스크립트</div><p>안녕하세요 고객님 엠레드클리닉입니다. 금일 OO시 예약되어 있으신데 내원 중이실까요?</p></div>
+      <div class="info-block">
+        <h4>잔디 기재 방법</h4>
+        <div class="info-row"><div class="info-key">늦는 경우</div><div class="info-val">"OO시 OOO님 OO분 도착 예정, 대기 안내+"</div></div>
+        <div class="info-row"><div class="info-key">부재 경우</div><div class="info-val">"OO시 OOO님 독촉부재, 노쇼문발+"</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h3>환불·결제 취소 처리</h3><p>4가지 환불 유형별 처리 방법</p></div><div class="badge badge-coral">중요</div></div>
+    <div class="tab-body">
+      <div class="info-block">
+        <h4>환불 유형</h4>
+        <div class="info-row"><div class="info-key">a. 카드 취소</div><div class="info-val">단말기 취소 — 입금요청 미요청/처리완료</div></div>
+        <div class="info-row"><div class="info-key">b. 상계취소(입금X)</div><div class="info-val">카드사 보유금액 있을 때 — 입금없이 처리</div></div>
+        <div class="info-row"><div class="info-key">c. 상계취소(입금O)</div><div class="info-val">보유금액 없을 때 — 카드사에 계좌번호 받아 처리</div></div>
+        <div class="info-row"><div class="info-key">d. 계좌이체/현금</div><div class="info-val">최초 결제가 현금/이체이면 현금영수증 취소 필수</div></div>
+      </div>
+      <div class="warn-box"><div class="warn-tag">주의</div><p>수표 수령 시 고객 앞에서 수표 조회 먼저 진행 (농협 또는 NICE 단말기)</p></div>
+      <div class="warn-box"><div class="warn-tag">카드 단말기 취소 기한</div><p>평균 1달 초과 시 단말기 취소 불가 → 상계취소 접수 필요</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h3>룸 배정 기준</h3><p>층별·시술별 룸 우선순위</p></div><div class="badge badge-purple">배정</div></div>
+    <div class="tab-body">
+      <div class="info-block">
+        <h4>4층 (G룸)</h4>
+        <div class="info-row"><div class="info-key">Horizon</div><div class="info-val">수면, 멤버십 고객 전용</div></div>
+        <div class="info-row"><div class="info-key">GA</div><div class="info-val">제모, 피부레이저, 스킨부스터 (티타늄 배정 X, 멤버십 불가)</div></div>
+        <div class="info-row"><div class="info-key">GM/GR/GE</div><div class="info-val">피부레이저, 스킨부스터, 티타늄 스탠다드·프리미엄, 피부관리</div></div>
+        <div class="info-row"><div class="info-key">GP</div><div class="info-val">주사시술, 수면 주사·레이저, 제모(이코노미/이코노미라이트)</div></div>
+      </div>
+      <div class="info-block">
+        <h4>리프팅센터 (L룸)</h4>
+        <div class="info-row"><div class="info-key">LA</div><div class="info-val">도수 / 2순위: 올타이트, 스컬트라, 소노+보톡스, 필러</div></div>
+        <div class="info-row"><div class="info-key">LM</div><div class="info-val">1순위: 티타늄스탠다드, 스킨부스터, 올타이트</div></div>
+        <div class="info-row"><div class="info-key">LE</div><div class="info-val">수면 — 배정 가장 마지막 순서</div></div>
+        <div class="info-row"><div class="info-key">LD</div><div class="info-val">티타늄, 스컬트라, 필러, 스킨부스터</div></div>
+      </div>
+      <div class="warn-box"><div class="warn-tag">규칙</div><p>A룸·M룸 → 초진 전용 (재진 배정 X) · E룸/2R룸 → 수면+초진 우선 · ABOVE룸 → 멤버십·수면·VVIP · 온다·울쎄라 → D룸 우선</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="sec-ref" class="section">
+  <div class="card">
+    <div class="card-head"><div><h3>시술별 마취시간·시술간격</h3><p>내원콜 안내 및 예약 시 참고</p></div><div class="badge badge-purple">참고표</div></div>
+    <div class="tab-body">
+      <div class="info-block">
+        <div class="info-row"><div class="info-key">울쎄라·써마지</div><div class="info-val">마취 20-30분 / 간격 6개월~1년</div></div>
+        <div class="info-row"><div class="info-key">튠</div><div class="info-val">마취 X / 메인 4주·시너지 2주</div></div>
+        <div class="info-row"><div class="info-key">티타늄</div><div class="info-val">마취 X / 간격 2~3주</div></div>
+        <div class="info-row"><div class="info-key">시크릿·프락셀</div><div class="info-val">마취 20분 / 간격 3~4주</div></div>
+        <div class="info-row"><div class="info-key">레이저토닝·네오빔</div><div class="info-val">마취 X / 간격 1~2주</div></div>
+        <div class="info-row"><div class="info-key">스킨부스터</div><div class="info-val">간격 3~4주</div></div>
+        <div class="info-row"><div class="info-key">스컬트라</div><div class="info-val">마취 X / 간격 4주</div></div>
+        <div class="info-row"><div class="info-key">필러</div><div class="info-val">마취 X / 간격 6~12개월</div></div>
+        <div class="info-row"><div class="info-key">엘란쎄 리터치</div><div class="info-val">간격 2~4주</div></div>
+        <div class="info-row"><div class="info-key">보톡스 (주름)</div><div class="info-val">마취 X / 간격 3개월</div></div>
+        <div class="info-row"><div class="info-key">보톡스 (윤곽)</div><div class="info-val">마취 X / 간격 6개월</div></div>
+        <div class="info-row"><div class="info-key">PDO 실리프팅</div><div class="info-val">덴탈마취 / 간격 3~6개월</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h3>시술별 소요시간 안내</h3><p>내원콜 시 안내용</p></div><div class="badge badge-amber">시간안내</div></div>
+    <div class="tab-body">
+      <div class="info-block">
+        <div class="info-row"><div class="info-key">튠 메인 듀얼</div><div class="info-val">1시간</div></div>
+        <div class="info-row"><div class="info-key">튠 메인 트리플</div><div class="info-val">1시간 30분</div></div>
+        <div class="info-row"><div class="info-key">튠 메인 콰트로/퍼펙타</div><div class="info-val">2시간</div></div>
+        <div class="info-row"><div class="info-key">울쎄라/써마지 300샷</div><div class="info-val">1~1.5시간</div></div>
+        <div class="info-row"><div class="info-key">울쎄라/써마지 900샷</div><div class="info-val">1.5~2시간</div></div>
+        <div class="info-row"><div class="info-key">스킨부스터</div><div class="info-val">1시간 (+관리 시 30분 추가)</div></div>
+        <div class="info-row"><div class="info-key">스컬트라·필러·엘란쎄·보톡스</div><div class="info-val">30분 (+옵션 추가 시 30분 추가)</div></div>
+        <div class="info-row"><div class="info-key">제모</div><div class="info-val">1~1.5시간 (면도 후 내원 안내)</div></div>
+        <div class="info-row"><div class="info-key">바디 콩피에르 허벅지·종아리</div><div class="info-val">2시간</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h3>시술별 사진촬영 주기</h3><p>경과 촬영 기준</p></div><div class="badge badge-teal">촬영기준</div></div>
+    <div class="tab-body">
+      <div class="info-block">
+        <div class="info-row"><div class="info-key">문제성 피부 프로그램</div><div class="info-val">1달 간격 폰(정면/45/90도)</div></div>
+        <div class="info-row"><div class="info-key">리프팅+주사 시술</div><div class="info-val">3달 간격 폰(정면/45/90도)</div></div>
+        <div class="info-row"><div class="info-key">튠 메인</div><div class="info-val">1회차 + 마지막 회차</div></div>
+        <div class="info-row"><div class="info-key">티타늄·올타이트·엠페이스</div><div class="info-val">1회차 + 마지막 회차</div></div>
+        <div class="info-row"><div class="info-key">필러·엘란쎄·실·힐로웨이브</div><div class="info-val">시술 전+후 폰(정면/45/90도)</div></div>
+        <div class="info-row"><div class="info-key">보톡스·엠컷</div><div class="info-val">시술 전 폰(정면/45/90도)</div></div>
+        <div class="info-row"><div class="info-key">바디 보톡스</div><div class="info-val">매 회차 촬영</div></div>
+        <div class="info-row"><div class="info-key">붓기·진정 관리</div><div class="info-val">폰(정면/45/90도) + 필요 부위 근접</div></div>
+        <div class="info-row"><div class="info-key">경과체크</div><div class="info-val">간격 무관 폰 촬영</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="sec-search" class="section">
+  <div class="search-row">
+    <input type="text" id="search-input" placeholder="키워드 검색 (예: 수면, 해피콜, 룸배정, 환불...)" oninput="doSearch(this.value)">
+  </div>
+  <div id="search-results"><p style="font-size:13px;color:#999;text-align:center;padding:2rem 0">검색어를 입력하세요</p></div>
+</div>
+
+<script>
+const journeyData = [
+  {id:'cx',num:'01',name:'예약',part:'CX팀',badge:'설렘의 시작',title:'첫 접점 — 예약 및 사전 안내',desc:'단순한 예약을 넘어 엠레드클리닉으로 초대받는 설렘의 시작',
+   steps:[
+    {t:'예약 접수',a:'고객 정보 확인 및 베가스 입력\n예약 목적·주요 고민 사전 파악\n예약 확정 후 안내 문자 발송',s:'안녕하세요 OO님, 엠레드클리닉입니다.\n내일 OO시 예약되어 있는데 변동사항 있으실까요?\nOO프로그램 예정이며 총 소요시간은 O입니다. O층으로 내원해 주세요.'},
+    {t:'수면 사전안내',a:'수면 고객: 내원 6시간 전 금식 안내\n젤 네일 제거 후 내원 안내\nGLP-1 다이어트 주사 복용 여부 확인\n사전문진표 작성 요청',s:'내일 수면으로 진행될 예정이기 때문에 내원 6시간 전부터 금식해주시고, 젤 네일 있으실 경우 제거 후 내원 부탁드립니다.'}
+   ],
+   checklist:['예약 정보를 베가스에 입력했는가','내원콜 스크립트대로 안내했는가','수면 고객 금식·젤네일 안내했는가','소요시간 및 내원 층 안내했는가','사전문진표 작성 요청했는가']},
+  {id:'welcome',num:'02',name:'환대',part:'코디파트',badge:'첫인상의 만족감',title:'내원 — 환대 및 접수',desc:'방문 즉시 느끼는 프리미엄 환대로 따뜻하고 편안한 첫 경험 제공',
+   steps:[
+    {t:'접수',a:'성함 확인 및 밝은 인사\n주차권 확인 및 차량번호 기재\n수면 고객: 신분증 확인 + 베가스 주민번호 일치 확인\n귀가 서비스(택시/대리) 확인 후 잔디·스케줄차트 기재',s:'안녕하십니까 엠레드입니다. 성함이 어떻게 되실까요?\n(재진) 룸으로 안내 전 화장실 먼저 다녀오시겠어요?'},
+    {t:'초진 안내',a:'초진설문 작성 여부 확인\n세안 필요 여부 확인 (화장/선크림 여부)\n짐 보관 안내 (락커 또는 데스크 보관)',s:'(설문 미작성) 고객님 사전에 보내드린 초진 설문 작성하셨을까요?\n(세안필요) 포토룸에서 간단하게 자가세안 후 사진 촬영 도와드리겠습니다.'}
+   ],
+   checklist:['고객 성함을 정확히 확인했는가','주차권을 수령했는가','수면 고객 신분증을 확인했는가','귀가 서비스를 잔디·스케줄차트에 기재했는가','초진설문 작성 여부를 확인했는가']},
+  {id:'photo',num:'03',name:'촬영',part:'코디파트',badge:'정확한 진단',title:'촬영실 — EV Muse & 카메라 촬영',desc:'AI 피부진단 및 3D 윤곽 촬영으로 정확한 상담 기반 마련',
+   steps:[
+    {t:'촬영 준비',a:'EV Muse 고객 정보 사전 세팅 (이름/전화/생년월일/성별)\n포토룸 사용 가능·장비 상태 점검\n가운·헤어밴드·클렌징 용품 준비',s:'고객님 프로그램 진행 전, 정확한 진단을 위해 시술 부위 촬영 후 안내 도와드리겠습니다.'},
+    {t:'촬영 진행',a:'EV Muse: 헤어라인 맞춰 고정 → 눈 감기/뜨기 순서 진행\n카메라: 정면·45도·90도 순 촬영\n표정 주의: 과도한 웃음 없이 자연스럽게',s:'헤어라인에 맞춰 고정장치에 얼굴 대주시면 됩니다.\n안내 멘트따라 눈 감고 계시면 촬영 시작하겠습니다.'},
+    {t:'촬영 후',a:'스마트파이 앱 업로드 확인\n가운·머리띠 정리\n상담실 이동 안내',s:'촬영 완료되었습니다. 머리띠 빼주셔도 됩니다.\n상담실로 모시겠습니다. 소지품 모두 챙겨주세요.'}
+   ],
+   checklist:['EV Muse에 고객 정보를 사전 세팅했는가','장비 작동 상태를 점검했는가','정면·45도·90도 모두 촬영했는가','스마트파이 업로드를 확인했는가','다음 단계로 자연스럽게 연결했는가']},
+  {id:'consult',num:'04',name:'상담',part:'코디·상담파트',badge:'맞춤 솔루션',title:'상담실 — 피부분석 및 시술 추천',desc:'라이프스타일 기반 개인 맞춤 상담 및 솔루션 제공',
+   steps:[
+    {t:'웰컴 세팅',a:'편안한 좌석 안내, 짐 보관\n조도·온도 점검\n메뉴판 두 손으로 제공·음료 추천\nEV Muse·베가스 세팅 병행',s:'고객님 이쪽 편하신 곳에 앉으시면 됩니다.\n기다리시는 동안 음료 준비해드리겠습니다.'},
+    {t:'실장 상담',a:'코디→실장 구두 브리핑\n초진설문 핵심 항목 재확인 (복용약·알러지·임신)\nAI 피부분석 결과 설명 (긍정→개선 순)',s:'고객님 AI 피부진단 결과와 함께 상담 진행하겠습니다.\n고객님 피부타입은 MBTI로 보면 이렇습니다.'},
+    {t:'시술 결정·결제',a:'근거 기반 시술 제안 (주 시술·보완 시술 구분)\n이벤트 구성·1회/패키지 비교 투명하게 안내\n결제 수단 안내, 무이자 할부 여부 확인',s:'현재 앱 프로모션으로 진행 중이며 3회 패키지 기준 OO만원입니다.\n결제는 현금·카드·애플페이 가능합니다.'}
+   ],
+   checklist:['메뉴판을 두 손으로 제공했는가','복용약·알러지·임신 여부를 재확인했는가','분석 결과를 긍정→개선 순서로 설명했는가','이벤트 구성을 명확히 안내했는가','고객 예산을 존중한 선택지를 제시했는가']},
+  {id:'treatment',num:'05',name:'시술',part:'간호·관리파트',badge:'전문성과 신뢰',title:'시술 — 준비·진행·종료',desc:'전문성·신뢰·맞춤 케어로 시술 전 과정을 안정적으로 진행',
+   steps:[
+    {t:'시술 준비',a:'재진 고객: 룸에 억제대·환복 옷 사전 세팅\n하체 시술 있는 경우 하의도 준비\n수면 고객: 환복 안내 (단추 앞으로)',s:'고객님 손 소독 후 시술 준비 도와드리겠습니다.\n시술 준비 완료되었습니다. 원장님 연결해 드리겠습니다.'},
+    {t:'시술 진행',a:'통증 사전 고지 및 스트레스볼 안내\n고객 표정·호흡·긴장 상태 지속 관찰\n소모품 즉시 전용 용기에 폐기',s:'많이 긴장되시죠? 불편하시면 말씀해 주세요.\n한쪽은 이제 거의 끝나갑니다.'},
+    {t:'시술 후',a:'지혈 상태 확인\n퇴실동의서 + 물/두유 + 후사진·처방전·인증서 제공\n수면 회복 체크 후 담당자 애프터케어 연결\n귀가서비스 체크 (서울/인천/경기만 가능)',s:'수고 많으셨습니다. 지혈 확인하겠습니다.\n오늘 튠리포트/인증서 준비해드리겠습니다.'}
+   ],
+   checklist:['재진 고객 룸 사전 세팅했는가','통증 가능성을 사전 고지했는가','퇴실동의서를 스마트파이 촬영·베가스 업로드했는가','인증서·처방전 해당 여부 확인했는가','귀가서비스 연결했는가']},
+  {id:'checkout',num:'06',name:'귀가',part:'코디파트',badge:'끝까지 배려',title:'퇴원 — 사후 안내 및 배웅',desc:'마지막 발걸음까지 완벽 케어',
+   steps:[
+    {t:'귀가 안내',a:'주의사항 안내\n인증서·처방전 등 서류 챙겨드리기\n다음 예약 안내 (프로그램별 권장 간격 안내)\n수면 고객: 택시/대리 호출 (카카오T 비즈니스)',s:'오늘 시술 후 주의사항 안내해드리겠습니다.\n다음 예약 도와드릴까요? OO프로그램은 O주 간격 권장드립니다.'}
+   ],
+   checklist:['주의사항을 명확히 안내했는가','다음 예약 일정을 안내했는가','소지품을 빠짐없이 챙겼는가','귀가서비스를 연결했는가 (서울/인천/경기)','해피콜 대상 여부를 확인했는가']},
+  {id:'followup',num:'07',name:'사후',part:'전 직원',badge:'지속 동행',title:'퇴원 후 — 해피콜 및 팔로업',desc:'병원을 떠난 뒤에도 정성 어린 케어가 이어지는 동행',
+   steps:[
+    {t:'해피콜',a:'베가스에서 어제 진료 내역 검색\n대상자 선택 후 해피콜 문자 발송\n그린·인플루언서 고객: 전용 템플릿 사용',s:'안녕하세요 OO 고객님, 엠레드클리닉입니다.\n어제 내원 후 컨디션은 어떠신가요?\n불편한 점 있으시면 편하게 말씀해 주세요.'}
+   ],
+   checklist:['해피콜 제외 대상 여부를 확인했는가','베가스 경로로 대상자를 검색했는가','그린고객 전용 템플릿을 사용했는가','금일리포트를 정확히 작성했는가']}
+];
+
+const allSearch=[
+  ...journeyData.flatMap(j=>[
+    ...j.steps.map(s=>({tag:j.name+' SOP',text:s.t+' — '+s.a,src:'고객 여정 '+j.num})),
+    ...j.checklist.map(c=>({tag:j.name+' 체크리스트',text:c,src:'고객 여정 '+j.num}))
+  ]),
+  {tag:'해피콜',text:'베가스: 환자→상세검색→진료내역→어제날짜→엠레드클리닉 4F/2F/GF/리프팅센터→검색→전체선택→해피콜 발송',src:'데스크 프로토콜'},
+  {tag:'노쇼',text:'평일 30분/주말 20분 경과 시 노쇼. 예약 5분 초과 즉시 독촉전화',src:'데스크 프로토콜'},
+  {tag:'환불',text:'카드취소/상계취소/계좌이체/현금환불 4가지 유형. 1달 초과 시 단말기 취소 불가',src:'데스크 프로토콜'},
+  {tag:'룸배정',text:'A룸·M룸 초진 전용. E룸·2R룸 수면+초진 우선. ABOVE 멤버십·수면·VVIP',src:'데스크 프로토콜'},
+  {tag:'수면',text:'내원 6시간 전 금식, 젤네일 제거, GLP-1 다이어트 주사 복용 여부 확인',src:'데스크 프로토콜'},
+  {tag:'금일리포트',text:'수면 표기 X / 리쥬란베이스→리쥬란 / 스킨부스터 cc 언급 X / 서비스 관리 항상 표기',src:'데스크 프로토콜'},
+];
+
+let activeJ=0,activeTab='sop',checks={};
+journeyData.forEach((j,ji)=>j.checklist.forEach((_,ci)=>{checks[ji+'_'+ci]=false}));
+
+function showSection(s){
+  ['journey','desk','ref','search'].forEach(id=>{
+    document.getElementById('sec-'+id).classList.toggle('visible',id===s);
+  });
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['journey','desk','ref','search'][i]===s);
+  });
+}
+
+function renderJourneyBar(){
+  document.getElementById('journey-bar').innerHTML=journeyData.map((j,i)=>
+    `<div class="j-step ${i===activeJ?'active':''}" onclick="selectJ(${i})">
+      <div class="jnum">${j.num}</div><div class="jname">${j.name}</div>
+    </div>`).join('');
+}
+
+function renderHeader(){
+  const j=journeyData[activeJ];
+  document.getElementById('hdr-badge').textContent=j.badge;
+  document.getElementById('hdr-title').textContent=j.title;
+  document.getElementById('hdr-desc').textContent=j.desc;
+  document.getElementById('hdr-part').textContent=j.part;
+}
+
+function renderContent(){
+  const j=journeyData[activeJ];
+  const el=document.getElementById('tab-body');
+  if(activeTab==='sop'){
+    el.innerHTML=j.steps.map(s=>`<div class="sop-row">
+      <div><div class="timing-pill">${s.t}</div></div>
+      <div><div class="col-lbl">행동</div>${s.a.split('\n').map(a=>`<p>• ${a}</p>`).join('')}</div>
+      <div><div class="col-lbl">스크립트</div>${s.s.split('\n').map(sc=>`<p style="color:#888">${sc}</p>`).join('')}</div>
+    </div>`).join('');
+  } else if(activeTab==='script'){
+    el.innerHTML=j.steps.map(s=>`<div style="margin-bottom:12px">
+      <div style="font-size:12px;font-weight:500;color:#888;margin-bottom:6px">${s.t}</div>
+      <div class="script-card"><div class="script-tag">스크립트</div>${s.s.split('\n').map(sc=>`<p>${sc}</p>`).join('')}</div>
+    </div>`).join('');
+  } else {
+    const total=j.checklist.length;
+    const done=j.checklist.filter((_,i)=>checks[activeJ+'_'+i]).length;
+    const pct=Math.round((done/total)*100);
+    el.innerHTML=`<div class="prog-wrap"><div class="prog-lbl"><span>완료</span><span>${done}/${total} (${pct}%)</span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div></div>
+    <div class="cl-wrap">${j.checklist.map((c,i)=>{const k=activeJ+'_'+i,d=checks[k];return`<div class="cl-item" onclick="toggleCL('${k}')"><div class="cl-box ${d?'done':''}"><div class="cl-mark"></div></div><p style="${d?'text-decoration:line-through;color:#bbb':''}">${c}</p></div>`}).join('')}</div>`;
+  }
+}
+
+function selectJ(i){activeJ=i;activeTab='sop';renderJourneyBar();renderHeader();document.querySelectorAll('.tab').forEach((t,ti)=>t.classList.toggle('active',ti===0));renderContent();}
+function switchTab(t){activeTab=t;document.querySelectorAll('.tab').forEach(tab=>{tab.classList.toggle('active',tab.textContent.includes(t==='sop'?'SOP':t==='script'?'스크립트':'체크'));});renderContent();}
+function toggleCL(k){checks[k]=!checks[k];renderContent();}
+
+function doSearch(q){
+  const el=document.getElementById('search-results');
+  if(!q.trim()){el.innerHTML='<p style="font-size:13px;color:#999;text-align:center;padding:2rem 0">검색어를 입력하세요</p>';return;}
+  const kw=q.toLowerCase();
+  const results=allSearch.filter(r=>r.text.toLowerCase().includes(kw)||r.tag.toLowerCase().includes(kw)||r.src.toLowerCase().includes(kw));
+  if(!results.length){el.innerHTML='<p style="font-size:13px;color:#999;text-align:center;padding:2rem 0">검색 결과가 없습니다</p>';return;}
+  el.innerHTML=results.slice(0,15).map(r=>`<div class="result-item">
+    <div class="r-tag">${r.tag}</div>
+    <div class="r-text">${r.text.replace(new RegExp(q,'gi'),m=>`<mark>${m}</mark>`)}</div>
+    <div class="r-src">${r.src}</div>
+  </div>`).join('');
+}
+
+renderJourneyBar();renderHeader();renderContent();
+</script>
+</body>
+</html>
